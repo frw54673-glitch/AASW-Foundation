@@ -1,4 +1,6 @@
 import "dotenv/config";
+import fs from "fs";
+import path from "path";
 import { createServer } from "http";
 import net from "net";
 import { createApiApp } from "./app";
@@ -40,6 +42,13 @@ async function findAvailablePort(startPort = 3000): Promise<number> {
 }
 
 async function ensureDatabaseRunning() {
+  const dbUrl = process.env.DATABASE_URL ?? "";
+  const isRemoteDb = Boolean(dbUrl) && !/127\.0\.0\.1|localhost/i.test(dbUrl);
+  if (isRemoteDb || process.env.BACKEND_ONLY === "true" || process.env.RENDER === "true") {
+    console.log("[AutoDB] Remote database mode — skipping local MySQL auto-boot.");
+    return;
+  }
+
   if (await isMysqlListening(3306)) {
     console.log("[AutoDB] Local MySQL is active on 127.0.0.1:3306.");
     return;
@@ -114,7 +123,14 @@ async function startServer() {
   if (port !== preferredPort) console.log(`Port ${preferredPort} is busy, using port ${port} instead`);
 
   const isDistBuild = import.meta.dirname.includes("dist") || (Boolean(process.argv[1]) && process.argv[1].includes("dist"));
-  if (process.env.NODE_ENV === "development" && !isDistBuild) {
+  const hasFrontendDist = fs.existsSync(path.resolve(process.cwd(), "dist", "public"));
+  const isBackendOnly = process.env.BACKEND_ONLY === "true";
+
+  if (isBackendOnly || (isDistBuild && !hasFrontendDist)) {
+    app.get("/", (_req, res) => {
+      res.json({ ok: true, service: "aasw-foundation-backend" });
+    });
+  } else if (process.env.NODE_ENV === "development" && !isDistBuild) {
     await setupVite(app, server, port);
   } else {
     serveStatic(app);

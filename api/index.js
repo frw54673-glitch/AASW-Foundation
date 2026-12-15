@@ -400,7 +400,7 @@ var newsletterSubscribers = mysqlTable("newsletter_subscribers", {
   status: mysqlEnum("status", ["subscribed", "unsubscribed"]).notNull().default("subscribed"),
   consentAt: timestamp("consentAt").defaultNow().notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
-  updatedAt: timestamp("updatedAt").onUpdateNow().notNull()
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull()
 });
 var volunteerApplications = mysqlTable("volunteer_applications", {
   id: int("id").autoincrement().primaryKey(),
@@ -2355,7 +2355,15 @@ var SDKServer = class {
         ownerUser = await getUserByOpenId(sessionUserId);
       } catch {
       }
-      return ownerUser ?? {
+      if (ownerUser) {
+        return {
+          ...ownerUser,
+          name: ownerUser.name || session.name || "AASW Foundation",
+          email: ownerUser.email || "aaswfoundation06@gmail.com",
+          role: "admin"
+        };
+      }
+      return {
         id: 1,
         openId: "foundation-owner",
         name: session.name || "AASW Foundation",
@@ -5414,7 +5422,14 @@ var appRouter = router({
       const token = await sdk.signSession({ openId, appId: "foundation-owner", name }, { expiresInMs: OWNER_SESSION_MS });
       ctx.res.cookie(COOKIE_NAME, token, { ...getSessionCookieOptions(ctx.req), maxAge: OWNER_SESSION_MS });
       try {
-        await upsertUser({ openId, lastSignedIn: /* @__PURE__ */ new Date() });
+        await upsertUser({
+          openId,
+          name,
+          email: user?.email ?? targetEmail,
+          loginMethod: "owner-login",
+          role: "admin",
+          lastSignedIn: /* @__PURE__ */ new Date()
+        });
       } catch {
       }
       return { ok: true, name };

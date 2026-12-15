@@ -302,7 +302,15 @@ class SDKServer {
       } catch {
         // DB not available
       }
-      return (ownerUser ?? {
+      if (ownerUser) {
+        return {
+          ...ownerUser,
+          name: ownerUser.name || session.name || "AASW Foundation",
+          email: ownerUser.email || "aaswfoundation06@gmail.com",
+          role: "admin",
+        } as AuthenticatedUser;
+      }
+      return {
         id: 1,
         openId: "foundation-owner",
         name: session.name || "AASW Foundation",
@@ -313,7 +321,7 @@ class SDKServer {
         createdAt: new Date(),
         updatedAt: new Date(),
         lastSignedIn: signedInAt,
-      }) as AuthenticatedUser;
+      } as AuthenticatedUser;
     }
 
     let user = await db.getUserByOpenId(sessionUserId);

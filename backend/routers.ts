@@ -72,7 +72,14 @@ export const appRouter = router({
         const token = await sdk.signSession({ openId, appId: "foundation-owner", name }, { expiresInMs: OWNER_SESSION_MS });
         ctx.res.cookie(COOKIE_NAME, token, { ...getSessionCookieOptions(ctx.req), maxAge: OWNER_SESSION_MS });
         try {
-          await upsertUser({ openId, lastSignedIn: new Date() });
+          await upsertUser({
+            openId,
+            name,
+            email: user?.email ?? targetEmail,
+            loginMethod: "owner-login",
+            role: "admin",
+            lastSignedIn: new Date(),
+          });
         } catch {
           // non-blocking
         }
