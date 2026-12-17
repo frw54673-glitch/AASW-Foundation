@@ -11,10 +11,14 @@ services:
         value: production
       - key: BACKEND_ONLY
         value: "true"
+      - key: APP_URL
+        sync: false
       - key: DATABASE_URL
         sync: false
       - key: JWT_SECRET
-        generateValue: true
+        sync: false
+      - key: PII_ENCRYPTION_KEY
+        sync: false
       - key: RAZORPAY_KEY_ID
         sync: false
       - key: RAZORPAY_KEY_SECRET
@@ -27,7 +31,11 @@ services:
         sync: false
       - key: SMTP_USER
         sync: false
-      - key: SMTP_PASS
+      - key: SMTP_APP_PASSWORD
         sync: false
-      - key: SMTP_FROM
+      - key: INSFORGE_URL
+        sync: false
+      - key: INSFORGE_ANON_KEY
+        sync: false
+      - key: INSFORGE_API_KEY
         sync: false
